@@ -29,13 +29,7 @@ namespace Depositum.Dialogs
                 OpzioniCambiate?.Invoke(this, EventArgs.Empty);
             };
 
-            foreach (string nome in nomiDepositi)
-            {
-                var casella = new CheckBox { Content = nome, IsChecked = depositiVisibili.Contains(nome) };
-                casella.Checked += (_, _) => { depositiVisibili.Add(nome); OpzioniCambiate?.Invoke(this, EventArgs.Empty); };
-                casella.Unchecked += (_, _) => { depositiVisibili.Remove(nome); OpzioniCambiate?.Invoke(this, EventArgs.Empty); };
-                Pannello.Children.Add(casella);
-            }
+            CaselleDepositi.Aggiungi(Pannello, nomiDepositi, depositiVisibili, () => OpzioniCambiate?.Invoke(this, EventArgs.Empty));
         }
 
         /// <summary>Intervallo scelto.</summary>

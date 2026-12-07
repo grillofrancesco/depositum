@@ -46,6 +46,46 @@ namespace Depositum.Core
             rilevazioni.SelectMany(r => r.Depositi.Keys)
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
+        /// <summary>Depositi della rilevazione che l'utente ha scelto di vedere, nell'ordine della rilevazione.</summary>
+        public static List<KeyValuePair<string, int>> DepositiVisibili(Rilevazione rilevazione, IReadOnlySet<string> depositiVisibili) =>
+            rilevazione.Depositi.Where(kv => depositiVisibili.Contains(kv.Key)).ToList();
+
+        // Stime per le etichette dell'istogramma, in proporzione alla dimensione del testo:
+        // larghezza media di un carattere e altezza di una riga.
+        private const double LarghezzaCarattere = 0.6;
+        private const double AltezzaRiga = 1.4;
+        private const double MargineEtichetta = 8;
+
+        /// <summary>Numero massimo di caratteri di un nome inclinato sotto una barra.</summary>
+        public const int CaratteriEtichettaBreve = 12;
+
+        /// <summary>
+        /// Inclinazione in gradi dei nomi sotto le barre: 0 se stanno in orizzontale,
+        /// -45 se stanno inclinati senza toccarsi, altrimenti -90 (verticali).
+        /// </summary>
+        /// <param name="nomi">Nomi delle barre, almeno uno.</param>
+        /// <param name="larghezzaBarre">Spazio orizzontale occupato dalle barre.</param>
+        /// <param name="dimensioneTesto">Dimensione del testo delle etichette.</param>
+        public static int RotazioneEtichette(IReadOnlyCollection<string> nomi, double larghezzaBarre, double dimensioneTesto)
+        {
+            if (nomi.Count == 0) return 0;
+
+            double spazioPerBarra = larghezzaBarre / nomi.Count;
+            double nomePiuLungo = nomi.Max(n => n.Length) * dimensioneTesto * LarghezzaCarattere;
+            if (nomePiuLungo + MargineEtichetta <= spazioPerBarra)
+                return 0;
+
+            // Due etichette inclinate di 45° distano tra loro lo spazio della barra per sin 45°.
+            if (spazioPerBarra * Math.Sin(Math.PI / 4) >= dimensioneTesto * AltezzaRiga)
+                return -45;
+
+            return -90;
+        }
+
+        /// <summary>Il nome, accorciato con i puntini se supera <see cref="CaratteriEtichettaBreve"/> caratteri.</summary>
+        public static string EtichettaBreve(string nome) =>
+            nome.Length <= CaratteriEtichettaBreve ? nome : nome[..(CaratteriEtichettaBreve - 1)].TrimEnd() + "…";
+
         /// <summary>Estremi dell'asse verticale dell'istogramma per i valori indicati (almeno uno).</summary>
         public static (double Minimo, double Massimo) LimitiIstogramma(IReadOnlyCollection<int> valori) =>
             (Math.Min(0, valori.Min()), Math.Max(1, valori.Max()) * MoltiplicatoreMassimo);

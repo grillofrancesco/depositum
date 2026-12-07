@@ -168,6 +168,15 @@
   <data name="Grafico_SerieDepositi" xml:space="preserve">
     <value>Depositi</value>
   </data>
+  <data name="Analisi_NessunDepositoVisibile" xml:space="preserve">
+    <value>Nessun deposito selezionato.</value>
+  </data>
+  <data name="DialogoOpzioniIstogramma.Title" xml:space="preserve">
+    <value>Opzioni dell'istogramma</value>
+  </data>
+  <data name="DialogoOpzioniIstogramma.CloseButtonText" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
   <data name="DialogoOpzioniLinee.Title" xml:space="preserve">
     <value>Opzioni del grafico a linee</value>
   </data>

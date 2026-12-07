@@ -205,5 +205,48 @@ namespace Depositum.Tests
             foreach (var serie in dati!.Serie)
                 Assert.Equal(indici[serie.Nome], serie.IndiceColore);
         }
+
+        // ---------- Depositi visibili ----------
+
+        [Fact]
+        public void DepositiVisibili_TieneSoloQuelliScelti_NellOrdineDellaRilevazione()
+        {
+            var depositi = DatiGrafici.DepositiVisibili(Storico[^1], Visibili("buoni", "Conto", "Inesistente"));
+
+            Assert.Equal(new[] { "Conto", "Buoni" }, depositi.Select(kv => kv.Key));
+            Assert.Equal(new[] { 1800, 500 }, depositi.Select(kv => kv.Value));
+        }
+
+        // ---------- Etichette dell'istogramma ----------
+
+        [Fact]
+        public void RotazioneEtichette_NomiCortiEPochiDepositi_Orizzontali()
+        {
+            Assert.Equal(0, DatiGrafici.RotazioneEtichette(new[] { "Conto", "Fondo" }, 400, 13));
+        }
+
+        [Fact]
+        public void RotazioneEtichette_NomiTroppoLunghiPerLoSpazio_Inclinate()
+        {
+            var nomi = new[] { "Conto corrente", "Libretto postale", "Fondo pensione", "Azioni" };
+            Assert.Equal(-45, DatiGrafici.RotazioneEtichette(nomi, 400, 13));
+        }
+
+        [Fact]
+        public void RotazioneEtichette_MoltiDepositiInPocoSpazio_Verticali()
+        {
+            var nomi = Enumerable.Range(1, 30).Select(i => $"Deposito {i}").ToArray();
+            Assert.Equal(-90, DatiGrafici.RotazioneEtichette(nomi, 400, 13));
+        }
+
+        [Theory]
+        [InlineData("Conto", "Conto")]
+        [InlineData("Dodici lett.", "Dodici lett.")]
+        [InlineData("Libretto postale", "Libretto po…")]
+        [InlineData("Conto corrente", "Conto corre…")]
+        public void EtichettaBreve_AccorciaOltreIlLimite(string nome, string atteso)
+        {
+            Assert.Equal(atteso, DatiGrafici.EtichettaBreve(nome));
+        }
     }
 }

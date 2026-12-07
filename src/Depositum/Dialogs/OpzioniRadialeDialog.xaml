@@ -6,5 +6,12 @@
     Style="{StaticResource DefaultContentDialogStyle}"
     x:Uid="DialogoOpzioniRadiale">
 
-    <CheckBox x:Name="ChkEtichette" x:Uid="OpzioniEtichette" />
+    <ScrollViewer MaxHeight="420">
+        <StackPanel x:Name="Pannello" Spacing="10" MinWidth="260">
+            <CheckBox x:Name="ChkEtichette" x:Uid="OpzioniEtichette" />
+
+            <TextBlock x:Uid="OpzioniDepositiVisibili" Style="{StaticResource DialogLabelStyle}" Margin="0,4,0,0" />
+            <!-- Segue una casella di spunta per ogni deposito, aggiunta dal codice -->
+        </StackPanel>
+    </ScrollViewer>
 </ContentDialog>

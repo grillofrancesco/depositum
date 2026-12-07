@@ -24,6 +24,8 @@ namespace Depositum.Pages
         private bool _mostraEtichetteRadiale = true;
         private readonly HashSet<string> _depositiVisibili = new(StringComparer.OrdinalIgnoreCase);
         private bool _depositiInizializzati;
+        /// <summary>Nomi delle barre dell'istogramma mostrato; <c>null</c> se non è mostrato.</summary>
+        private string[]? _nomiIstogramma;
 
         public AnalysisPage()
         {
@@ -56,23 +58,30 @@ namespace Depositum.Pages
 
         private async void BtnOpzioni_Click(object sender, RoutedEventArgs e)
         {
+            // La scelta dei depositi visibili è una sola, condivisa da tutti i grafici.
+            var nomi = DatiGrafici.NomiDepositi(Storico.OrdinatePerData(DataService.Rilevazioni));
+            InizializzaDepositiVisibili(nomi);
+
+            // In ogni dialogo il grafico dietro si aggiorna a ogni scelta.
             switch (_grafico)
             {
+                case TipoGrafico.Istogramma:
+                    var opzioniIstogramma = new OpzioniIstogrammaDialog(nomi, _depositiVisibili) { XamlRoot = XamlRoot };
+                    opzioniIstogramma.OpzioniCambiate += (_, _) => AggiornaGrafico();
+                    await opzioniIstogramma.ShowAsync();
+                    break;
+
                 case TipoGrafico.Radiale:
-                    var opzioniRadiale = new OpzioniRadialeDialog
+                    var opzioniRadiale = new OpzioniRadialeDialog(_mostraEtichetteRadiale, nomi, _depositiVisibili) { XamlRoot = XamlRoot };
+                    opzioniRadiale.OpzioniCambiate += (_, _) =>
                     {
-                        XamlRoot = XamlRoot,
-                        MostraEtichette = _mostraEtichetteRadiale
+                        _mostraEtichetteRadiale = opzioniRadiale.MostraEtichette;
+                        AggiornaGrafico();
                     };
                     await opzioniRadiale.ShowAsync();
-                    _mostraEtichetteRadiale = opzioniRadiale.MostraEtichette;
-                    AggiornaGrafico();
                     break;
 
                 case TipoGrafico.Linee:
-                    var nomi = DatiGrafici.NomiDepositi(DataService.Rilevazioni);
-                    InizializzaDepositiVisibili(nomi);
-
                     var opzioniLinee = new OpzioniLineeDialog(_finestra, nomi, _depositiVisibili) { XamlRoot = XamlRoot };
                     // Il grafico dietro al dialogo si aggiorna a ogni scelta.
                     opzioniLinee.OpzioniCambiate += (_, _) =>
@@ -91,7 +100,8 @@ namespace Depositum.Pages
             BtnLinee.IsEnabled = _grafico != TipoGrafico.Linee;
             BtnRadiale.IsEnabled = _grafico != TipoGrafico.Radiale;
             BtnOpzioni.Visibility = Visibility.Visible;
-            BtnOpzioni.IsEnabled = _grafico is TipoGrafico.Linee or TipoGrafico.Radiale;
+            BtnOpzioni.IsEnabled = true;
+            _nomiIstogramma = null;
             CartesianChart.Visibility = Visibility.Collapsed;
             CartesianChart.DrawMargin = null;
             PieChart.Visibility = Visibility.Collapsed;
@@ -105,6 +115,7 @@ namespace Depositum.Pages
             }
 
             var indiciColore = Storico.IndiciColore(rilevazioni);
+            InizializzaDepositiVisibili(DatiGrafici.NomiDepositi(rilevazioni));
             switch (_grafico)
             {
                 case TipoGrafico.Istogramma:
@@ -123,14 +134,27 @@ namespace Depositum.Pages
         {
             if (ultima.Depositi.Count == 0) return;
 
-            CostruttoreGrafici.Istogramma(CartesianChart, ultima, indiciColore);
+            var depositi = DatiGrafici.DepositiVisibili(ultima, _depositiVisibili);
+            if (depositi.Count == 0)
+            {
+                TxtCanvasVuoto.Text = Testi.Get("Analisi_NessunDepositoVisibile");
+                return;
+            }
+
+            CostruttoreGrafici.Istogramma(CartesianChart, depositi, indiciColore);
+            _nomiIstogramma = depositi.Select(kv => kv.Key).ToArray();
             Mostra(CartesianChart);
+        }
+
+        // Al cambio di larghezza i nomi sotto le barre possono dover cambiare inclinazione.
+        private void CartesianChart_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (_nomiIstogramma is not null && e.PreviousSize.Width != e.NewSize.Width)
+                CostruttoreGrafici.AdattaEtichetteIstogramma(CartesianChart, _nomiIstogramma);
         }
 
         private void MostraLinee(List<Rilevazione> rilevazioni)
         {
-            InizializzaDepositiVisibili(DatiGrafici.NomiDepositi(rilevazioni));
-
             DatiLinee? dati = DatiGrafici.PreparaLinee(rilevazioni, _finestra, _depositiVisibili);
             if (dati is null)
             {
@@ -144,9 +168,17 @@ namespace Depositum.Pages
 
         private void MostraRadiale(Rilevazione ultima, IReadOnlyDictionary<string, int> indiciColore)
         {
-            if (ultima.Depositi.Count == 0 || ultima.SommaDepositi() <= 0) return;
+            if (ultima.Depositi.Count == 0) return;
 
-            CostruttoreGrafici.Radiale(PieChart, ultima, _mostraEtichetteRadiale, indiciColore);
+            var depositi = DatiGrafici.DepositiVisibili(ultima, _depositiVisibili);
+            if (depositi.Count == 0)
+            {
+                TxtCanvasVuoto.Text = Testi.Get("Analisi_NessunDepositoVisibile");
+                return;
+            }
+            if (depositi.Sum(kv => (long)kv.Value) <= 0) return;
+
+            CostruttoreGrafici.Radiale(PieChart, depositi, _mostraEtichetteRadiale, indiciColore);
             Mostra(PieChart);
         }
 

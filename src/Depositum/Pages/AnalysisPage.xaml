@@ -37,7 +37,7 @@
                 CornerRadius="10" Padding="16">
             <Grid>
                 <!-- Lo sfondo dei grafici è quello del riquadro: senza, l'area di disegno resta nera -->
-                <lvc:CartesianChart x:Name="CartesianChart" Visibility="Collapsed" Background="{ThemeResource SurfaceBrush}" />
+                <lvc:CartesianChart x:Name="CartesianChart" Visibility="Collapsed" SizeChanged="CartesianChart_SizeChanged" Background="{ThemeResource SurfaceBrush}" />
                 <lvc:PieChart x:Name="PieChart" Visibility="Collapsed" Background="{ThemeResource SurfaceBrush}" />
                 <TextBlock x:Name="TxtCanvasVuoto" x:Uid="AnalisiVuoto"
                            Foreground="{ThemeResource MutedTextBrush}" FontSize="15"

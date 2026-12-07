@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="Depositum.Dialogs.OpzioniIstogrammaDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Style="{StaticResource DefaultContentDialogStyle}"
+    x:Uid="DialogoOpzioniIstogramma">
+
+    <ScrollViewer MaxHeight="420">
+        <StackPanel x:Name="Pannello" Spacing="10" MinWidth="260">
+            <TextBlock x:Uid="OpzioniDepositiVisibili" Style="{StaticResource DialogLabelStyle}" />
+            <!-- Segue una casella di spunta per ogni deposito, aggiunta dal codice -->
+        </StackPanel>
+    </ScrollViewer>
+</ContentDialog>
