@@ -11,7 +11,7 @@
   <Identity
     Name="grillofrancesco.Depositum"
     Publisher="CN=grillofrancesco"
-    Version="1.0.0.0" />
+    Version="1.1.0.0" />
 
   <mp:PhoneIdentity PhoneProductId="532f8103-0c8c-47e7-8c35-6c6e592bbc57" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
